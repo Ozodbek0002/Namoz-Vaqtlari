@@ -68,6 +68,7 @@
     let currentTomorrowData = null;
     let lastDayKey = '';
     let lastClockSec = -1;
+    let lastLoadWasOffline = false;
 
     function pad2(n) {
         return String(n).padStart(2, '0');
@@ -189,8 +190,8 @@
         const m = dateObj.getMonth() + 1;
         const d = dateObj.getDate();
 
-        const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d - 1524.5;
-        const n = jd - 2451545.0;
+        // Days since J2000.0, taken at Uzbekistan local noon (07:00 UTC) of the given date
+        const n = (Date.UTC(y, m - 1, d, 7) - Date.UTC(2000, 0, 1, 12)) / 86400000;
         const norm360 = (degVal) => ((degVal % 360) + 360) % 360;
         const g = norm360(357.529 + 0.98560028 * n);
         const q = norm360(280.459 + 0.98564736 * n);
@@ -291,11 +292,28 @@
             }
         });
 
-        if (dayData.hijriMonth && dayData.hijriDay) {
-            const mName = HIJRI_MONTHS_UZ[dayData.hijriMonth] || '';
-            dom.hijriDisplay.textContent = `${dayData.hijriDay} ${mName}, ${dayData.hijriYear}`;
-        } else {
-            dom.hijriDisplay.textContent = 'Hijriy maʼlumot oflayn';
+        const hijri = dayData.hijriMonth && dayData.hijriDay
+            ? { day: dayData.hijriDay, month: dayData.hijriMonth, year: dayData.hijriYear }
+            : getIntlHijri(getUzbNow());
+        dom.hijriDisplay.textContent = hijri
+            ? `${hijri.day} ${HIJRI_MONTHS_UZ[hijri.month] || ''}, ${hijri.year}`
+            : '—';
+    }
+
+    // Offline Hijri date from the browser's built-in Umm al-Qura calendar
+    function getIntlHijri(dateObj) {
+        try {
+            const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+                day: 'numeric', month: 'numeric', year: 'numeric'
+            }).formatToParts(dateObj);
+            const get = (type) => parseInt(parts.find((p) => p.type === type)?.value, 10);
+            const day = get('day');
+            const month = get('month');
+            const year = get('year');
+            if (!day || !month || !year || month > 12) return null;
+            return { day, month, year };
+        } catch {
+            return null;
         }
     }
 
@@ -348,12 +366,18 @@
             dom.hourDisplay.textContent = timeStr;
         }
 
+        // Reload once when the date changes at midnight. lastDayKey is updated BEFORE
+        // reloading, otherwise loadRegion -> updateActivePrayerAndClock would recurse
+        // forever and the 1s interval would keep aborting the reload.
         const todayKey = toDateKey(uzbNow);
-        if (lastDayKey && lastDayKey !== todayKey) {
-            loadRegion(dom.select.value, false);
-            return;
+        if (lastDayKey !== todayKey) {
+            const isNewDay = lastDayKey !== '';
+            lastDayKey = todayKey;
+            if (isNewDay) {
+                loadRegion(dom.select.value, false);
+                return;
+            }
         }
-        lastDayKey = todayKey;
 
         if (!currentTodayData) return;
 
@@ -463,8 +487,9 @@
             renderWeeklyTable(dayMap, todayKey);
             updateActivePrayerAndClock();
 
+            lastLoadWasOffline = usedOffline;
             dom.statusNote.textContent = usedOffline
-                ? "Internet ulanmagan: vaqtlar oflayn taqvim bo'yicha hisoblandi."
+                ? "Serverga ulanib bo'lmadi: vaqtlar qurilmada taxminiy hisoblandi."
                 : "Manba: AlAdhan API (Hanafiy mazhabi bo'yicha)";
         } catch (err) {
             if (err.name === 'AbortError') return;
@@ -507,6 +532,11 @@
                     dom.weekWrapper.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 }, 120);
             }
+        });
+
+        // Replace the offline estimate with real API data once the connection returns
+        window.addEventListener('online', () => {
+            if (lastLoadWasOffline) loadRegion(dom.select.value, false);
         });
     }
 
