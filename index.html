@@ -1,122 +1,216 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uz">
 
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="O'zbekiston viloyatlari uchun aniq kundalik va haftalik namoz vaqtlari.">
     <title>Namoz vaqtlari</title>
 
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231ec8d1'/%3E%3Cpath d='M38 14a18 18 0 1 0 14 29 14 14 0 1 1-14-29z' fill='%23fff'/%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://api.aladhan.com" crossorigin>
+    <link rel="preload" as="image"
+        href="img/arabesque-star-pattern-grunge-light-grey-background-vector-illustration-48711642.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.9.1/font/bootstrap-icons.css">
-
-    <!-- CSS only -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-iYQeCzEYFbKjA/T2uDLTpkwGzCiq6soy8tYaI1GyVh/UjpbCx/TYkiZhlZB6+fzT" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <div class="all">
+    <main class="all">
         <div class="container">
-            <h1 class="title container text-center">Namoz vaqtlari</h1>
-            <div class="select">
-                <h4>Hududni tanlang:</h4>
-                <select class="form-select">
-                </select>
-            </div>
-            <div class="mintaqa d-flex  ">
-                <h4 class="text-center">Mintaqa: <span class="min">fsdf</span> </h4>
-                <h4 class="text-center">Hijriy sana: <span class="hijriy">fsdf</span> </h4>
-                <div class="date text-center"><i class="bi bi-calendar4-week"></i> <span class="day"></span>
-                    <span id="hour"></span>
+            <header class="hero-header">
+                <h1 class="title">Namoz vaqtlari</h1>
+
+                <div class="select">
+                    <label for="region-select" class="select-label">Hududni tanlang:</label>
+                    <div class="select-wrap">
+                        <select id="region-select" class="form-select" aria-label="Hududni tanlang"></select>
+                    </div>
                 </div>
+
+                <div class="mintaqa">
+                    <div class="meta-item">
+                        <span class="meta-label">Mintaqa:</span>
+                        <span class="min" id="region-display">—</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Hijriy sana:</span>
+                        <span class="hijriy" id="hijri-display">Yuklanmoqda...</span>
+                    </div>
+                    <div class="meta-item date">
+                        <svg class="cal-icon" viewBox="0 0 16 16" width="18" height="18" fill="none"
+                            stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                            <rect x="1.5" y="2.5" width="13" height="12" rx="2" />
+                            <path d="M4.5 1v3M11.5 1v3M1.5 6h13M4.5 9h2M9.5 9h2M4.5 12h2" stroke-linecap="round" />
+                        </svg>
+                        <span class="day" id="date-display"></span>
+                        <span id="hour"></span>
+                    </div>
+                </div>
+
+                <div class="next-banner" id="next-banner" aria-live="polite">
+                    <span class="pulse-dot" aria-hidden="true"></span>
+                    <span id="next-prayer-text">Namoz vaqtlari yuklanmoqda...</span>
+                    <span class="countdown-badge" id="countdown-badge"></span>
+                </div>
+            </header>
+
+            <section class="card-wrapper" aria-label="Bugungi namoz vaqtlari">
+                <!-- Tong -->
+                <article class="cards" data-prayer="fajr" style="--i: 0">
+                    <span class="card-badge">Keyingi</span>
+                    <h2 class="card-title">Tong</h2>
+                    <div class="icon-wrap" aria-hidden="true">
+                        <svg class="prayer-icon icon-tong" viewBox="0 0 120 96" fill="none" stroke="currentColor"
+                            stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                            <g class="crescent">
+                                <path d="M58 17a18 18 0 1 0 21 22 14 14 0 0 1-21-22Z" />
+                            </g>
+                            <g class="horizon-lines">
+                                <path d="M16 54h88" />
+                                <path d="M22 62h76" />
+                                <path d="M30 70h26M66 70h24" />
+                                <path d="M44 78h16M70 78h8" />
+                                <path d="M32 34h10M82 40h12M24 44h12" />
+                            </g>
+                        </svg>
+                    </div>
+                    <p class="time time1" id="time-fajr">--:--</p>
+                </article>
+
+                <!-- Quyosh -->
+                <article class="cards" data-prayer="sunrise" style="--i: 1">
+                    <span class="card-badge">Keyingi</span>
+                    <h2 class="card-title">Quyosh</h2>
+                    <div class="icon-wrap" aria-hidden="true">
+                        <svg class="prayer-icon icon-quyosh" viewBox="0 0 120 96" fill="none" stroke="currentColor"
+                            stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                            <g class="sun-rays">
+                                <path d="M60 12v6M60 23v3" />
+                                <path d="M34 21l4 5M42 29l2 2" />
+                                <path d="M86 21l-4 5M78 29l-2 2" />
+                                <path d="M21 38l6 3M31 43l3 1" />
+                                <path d="M99 38l-6 3M89 43l-3 1" />
+                            </g>
+                            <path class="sun-orb" d="M39 58a21 21 0 0 1 42 0" />
+                            <path d="M14 58c16-4 32-1 46 6 14 7 30 9 46 5" />
+                            <path d="M14 69c18-1 33 2 46 8M56 64c15-5 32-6 50-2" />
+                            <circle cx="98" cy="76" r="1.4" fill="currentColor" stroke="none" />
+                        </svg>
+                    </div>
+                    <p class="time time2" id="time-sunrise">--:--</p>
+                </article>
+
+                <!-- Peshin -->
+                <article class="cards" data-prayer="dhuhr" style="--i: 2">
+                    <span class="card-badge">Keyingi</span>
+                    <h2 class="card-title">Peshin</h2>
+                    <div class="icon-wrap" aria-hidden="true">
+                        <svg class="prayer-icon icon-peshin" viewBox="0 0 120 96" fill="none" stroke="currentColor"
+                            stroke-width="2.6" stroke-linecap="round">
+                            <circle class="sun-core" cx="60" cy="48" r="19" />
+                            <g class="sun-rays">
+                                <path d="M60 11v10M60 75v10M23 48h10M87 48h10" />
+                                <path d="M34 22l7 7M79 67l7 7M86 22l-7 7M41 67l-7 7" />
+                                <path d="M46 15l2 6M72 75l2 6M27 34l6 2M87 60l6 2" />
+                                <path d="M74 15l-2 6M48 75l-2 6M93 34l-6 2M33 60l-6 2" />
+                            </g>
+                        </svg>
+                    </div>
+                    <p class="time time3" id="time-dhuhr">--:--</p>
+                </article>
+
+                <!-- Asr -->
+                <article class="cards" data-prayer="asr" style="--i: 3">
+                    <span class="card-badge">Keyingi</span>
+                    <h2 class="card-title">Asr</h2>
+                    <div class="icon-wrap" aria-hidden="true">
+                        <svg class="prayer-icon icon-asr" viewBox="0 0 120 96" fill="none" stroke="currentColor"
+                            stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                            <g class="sun-rays">
+                                <path d="M60 15v8M35 23l5 6M85 23l-5 6M21 41l7 3M99 41l-7 3" />
+                            </g>
+                            <path class="sun-orb" d="M37 59a23 23 0 0 1 46 0" />
+                            <path d="M14 59h92" />
+                            <path d="M24 67h28M68 67h22M46 75h20" />
+                        </svg>
+                    </div>
+                    <p class="time time4" id="time-asr">--:--</p>
+                </article>
+
+                <!-- Shom -->
+                <article class="cards" data-prayer="maghrib" style="--i: 4">
+                    <span class="card-badge">Keyingi</span>
+                    <h2 class="card-title">Shom</h2>
+                    <div class="icon-wrap" aria-hidden="true">
+                        <svg class="prayer-icon icon-shom" viewBox="0 0 120 96" fill="none" stroke="currentColor"
+                            stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path class="sun-orb" d="M37 57a23 23 0 0 1 46 0" />
+                            <path d="M14 57h92" />
+                            <path d="M26 65h22M66 65h26M48 73h18" />
+                        </svg>
+                    </div>
+                    <p class="time time5" id="time-maghrib">--:--</p>
+                </article>
+
+                <!-- Xufton -->
+                <article class="cards" data-prayer="isha" style="--i: 5">
+                    <span class="card-badge">Keyingi</span>
+                    <h2 class="card-title">Xufton</h2>
+                    <div class="icon-wrap" aria-hidden="true">
+                        <svg class="prayer-icon icon-xufton" viewBox="0 0 120 96" fill="none" stroke="currentColor"
+                            stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path class="crescent" d="M56 17a29 29 0 1 0 32 45A23 23 0 0 1 56 17Z" />
+                            <path class="star star-1" d="M26 22l2.5 5 5.5.8-4 3.8 1 5.4-5-2.6-5 2.6 1-5.4-4-3.8 5.5-.8Z" />
+                            <path class="star star-2" d="M88 26l2.3 4.6 5.1.7-3.7 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1-3.7-3.6 5.1-.7Z" />
+                            <path class="star star-3" d="M92 50l1.9 3.8 4.2.6-3 3 .7 4.2-3.8-2-3.8 2 .7-4.2-3-3 4.2-.6Z" />
+                            <circle class="star-dot" cx="22" cy="54" r="1.8" fill="currentColor" stroke="none" />
+                            <circle class="star-dot" cx="72" cy="36" r="1.6" fill="currentColor" stroke="none" />
+                            <circle class="star-dot" cx="28" cy="74" r="1.8" fill="currentColor" stroke="none" />
+                            <circle class="star-dot" cx="102" cy="40" r="1.6" fill="currentColor" stroke="none" />
+                        </svg>
+                    </div>
+                    <p class="time time6" id="time-isha">--:--</p>
+                </article>
+            </section>
+
+            <div class="week-controls">
+                <button type="button" class="week-show" id="week-toggle" aria-expanded="false"
+                    aria-controls="week-wrapper">Haftalik vaqtni ko‘rish</button>
             </div>
 
+            <section class="week-wrapper" id="week-wrapper" aria-hidden="true">
+                <div class="week-inner">
+                    <div class="table-scroll">
+                        <table class="week-table">
+                            <thead>
+                                <tr>
+                                    <th>Hafta kuni</th>
+                                    <th class="col-date">Sana</th>
+                                    <th>Tong</th>
+                                    <th>Quyosh</th>
+                                    <th>Peshin</th>
+                                    <th>Asr</th>
+                                    <th>Shom</th>
+                                    <th>Xufton</th>
+                                </tr>
+                            </thead>
+                            <tbody class="weekRes" id="week-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="status-note" id="status-note" aria-live="polite"></footer>
         </div>
+    </main>
 
-        <div class="card-wrapper d-flex flex-wrap justify-content-center">
-            <!-- card1 -->
-            <div class="cards">
-                <h4>Tong</h4>
-                <img src="img/isha-prayer 1.svg" alt="img">
-                <h4 class="time1 time">04:58</h4>
-            </div>
-
-
-
-            <!-- card2 -->
-            <div class="cards">
-                <h4>Quyosh</h4>
-                <img src="img/sunrise 1.svg" alt="img">
-                <h4 class="time2 time">04:58</h4>
-            </div>
-
-
-            <!-- card3 -->
-            <div class="cards">
-                <h4>Peshin</h4>
-                <img src="img/sun 1.svg" alt="img">
-                <h4 class="time3 time">04:58</h4>
-            </div>
-
-
-            <!-- card4 -->
-            <div class="cards">
-                <h4>Asr</h4>
-                <img src="img/sunrise (1) 1.svg" alt="img">
-                <h4 class="time4 time">04:58</h4>
-            </div>
-
-
-            <!-- card5 -->
-            <div class="cards">
-                <h4>Shom</h4>
-                <img src="img/sunrise (1) 2.svg" alt="img">
-                <h4 class="time5 time">04:58</h4>
-            </div>
-
-
-            <!-- card6 -->
-            <div class="cards">
-                <h4>Xufton</h4>
-                <img src="img/moon 1.svg" alt="img">
-                <h4 class="time6 time">04:58</h4>
-            </div>
-        </div>
-
-        <div class="week-wrapper w-75 mx-auto bg-light">
-            <table class="table table-striped ">
-                <thead class="weekRes">
-                    <tr>
-                        <th class="first">Hafta kuni</th>
-                        <th class="second">Sana</th>
-                        <th>Tong</th>
-                        <th>Quyosh</th>
-                        <th>Peshin</th>
-                        <th>Asr</th>
-                        <th>Shom</th>
-                        <th>Xufton</th>
-                    </tr>
-                </thead>
-                <tbody>
-
-                </tbody>
-            </table>
-
-        </div>
-
-        <button class="btn btn-light text-primary week-show">Haftalik vaqtni ko`rish</button>
-
-    </div>
-
-    
-    <script src="plugin.js"></script>
-    <script src="script.js"></script>
+    <script src="script.js" defer></script>
 </body>
 
 </html>
